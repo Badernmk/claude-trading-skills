@@ -162,7 +162,7 @@ function score(f, btc, m, extra = {}) {
   part.bitcoin = { green: 10, yellow: 4, red: 0 }[m];
   let s = sum(Object.values(part)); const flags = [];
   if (f.above == null) { flags.push('new'); s = under(s, 50); }
-  else if (f.above <= 0) { flags.push('below50'); s = Math.min(44, s * 0.75); }
+  else if (f.above <= 0) { flags.push('below50'); s = under(s * 0.75, 44); }
   if (f.ext > 2.5 || f.chg24 > 12) { flags.push('late'); s = under(s, 57); }
   const busier = Math.max(f.rvol, f.volweek); // no buy without volume above usual, no strong buy without 1.5 times
   if (busier < 1.2) { flags.push('quiet'); s = under(s, 59); } else if (busier < 1.5) s = under(s, 74);
