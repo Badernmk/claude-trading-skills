@@ -18,7 +18,8 @@ h1{font-size:26px;line-height:1.2;margin:4px 0 2px}
 p{margin:0}.dim{color:var(--dim);font-size:14px}
 bdi,.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 #btc{margin:14px 0 10px;padding:12px 14px;border-radius:14px;background:var(--card);border-inline-start:0}
-#btc b{font-size:17px}
+#btc b{font-size:17px}#btcp{float:left}
+#when::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#6b7080;margin-inline-end:6px}#when.on::before{background:var(--buy);animation:p 1.2s infinite}@keyframes p{50%{opacity:.25}}
 #btc[data-m=green] b{color:var(--buy)}#btc[data-m=yellow] b{color:var(--wait)}#btc[data-m=red] b{color:var(--sell)}
 #warn{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#3a3017;color:#ffe3a0;font-size:14px}
 #tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
@@ -54,14 +55,14 @@ li{background:var(--card);border-radius:16px}
 details{margin-top:18px;background:var(--card);border-radius:14px;padding:4px 14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 details p,details ul{margin:0 0 12px;font-size:15px;color:#d5d8e0}details ul{padding-inline-start:20px}
 @media(max-width:350px){.w{width:80px}.sym{font-size:18px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <main>
 <h1>مؤشر العملات الحلال</h1>
-<p class="dim" id="when" role="status">أقرأ الأسعار…</p>
-<div id="btc"><b>البيتكوين</b><p class="dim">أقرأ حالته أول، لأنه يقود السوق.</p></div>
+<p class="dim" id="when">أقرأ الأسعار…</p>
+<div id="btc"><b>البيتكوين</b> <span class="n price" id="btcp"></span><p class="dim">أقرأ حالته أول، لأنه يقود السوق.</p></div>
 <p id="warn" hidden></p>
 <div id="tabs" role="group" aria-label="اعرض"></div>
 <ol id="list"></ol>
@@ -240,7 +241,7 @@ const binance = {
 const SOURCES = [bybit('https://api.bybit.com'), bybit('https://api.bytick.com'), binance];
 
 const KEEP = 700, EVERY = 30;
-let src = null, quotes = {}, data = {}, dailyAt = 0, rows = [], tab = 'all', open = null, busy = false, doneAt = 0, ws = null, wsTry = 0, wsAt = 0, failed = '';
+let src = null, quotes = {}, data = {}, dailyAt = 0, rows = [], tab = 'all', open = null, busy = false, doneAt = 0, ws = null, wsTry = 0, wsAt = 0, readAt = 0, failed = '';
 
 async function pool(list, n, job, tick) {
   let i = 0, done = 0; const bad = [];
@@ -268,7 +269,7 @@ async function refresh(pressed) {
     }, k => { if (first || pressed) go.textContent = `أحدّث ${k} من ${coins.length}`; });
     if (!data.BTC || bad.includes('BTC')) throw Error('no bitcoin');
     if (daily) dailyAt = now;
-    calc(coins, bad); doneAt = Date.now(); failed = '';
+    calc(coins, bad); doneAt = readAt = Date.now(); failed = '';
     draw(pressed || first || (scrollY < 300 && !open));
     if (!ws) startStream();
   } catch (e) { failed = 'ما قدرت أوصل للأسعار الآن. تأكد من النت واضغط مرة ثانية.'; if (!rows.length) $('btc').hidden = true; }
@@ -315,16 +316,21 @@ function card(c) {
   b.onclick = () => { open = open === c ? null : c; draw(false); };
   return e;
 }
+function tick(e, p) {
+  if (p === e.last) return;
+  e.price.textContent = money(p); if (e.last) { e.price.classList.remove('u', 'd'); e.price.classList.add(p > e.last ? 'u' : 'd'); clearTimeout(e.t); e.t = setTimeout(() => e.price.classList.remove('u', 'd'), 700); } e.last = p;
+}
+const B0 = { price: $('btcp') }, setBtc = p => tick(B0, p);
 function setPrice(c, p, day) {
   const e = els[c]; if (!e) return;
-  if (p !== e.last) { e.price.textContent = money(p); if (e.last) { e.price.classList.remove('u', 'd'); e.price.classList.add(p > e.last ? 'u' : 'd'); clearTimeout(e.t); e.t = setTimeout(() => e.price.classList.remove('u', 'd'), 350); } e.last = p; }
+  tick(e, p); if (c === 'BTC') setBtc(p);
   if (day != null) { e.day.textContent = pct(day); e.day.className = 'n ' + (day >= 0 ? 'g' : 'r'); }
 }
 const PARTS = [['breakout', 'قرب الانفجار', 25], ['trend', 'الاتجاه', 25], ['volume', 'الحجم', 20], ['momentum', 'الزخم', 20], ['bitcoin', 'البيتكوين', 10]];
 
 function draw(sort) {
   const B = $('btc'), m = rows.mood, f = rows.btc; B.hidden = false; B.dataset.m = m;
-  B.firstElementChild.textContent = m === 'green' ? 'البيتكوين مرتاح، والشراء مسموح' : m === 'yellow' ? 'البيتكوين متردد، والأفضل تنتظر' : 'البيتكوين نازل، والأفضل تنتظر';
+  setBtc(quotes.BTC.p); B.firstElementChild.textContent = m === 'green' ? 'البيتكوين مرتاح، والشراء مسموح' : m === 'yellow' ? 'البيتكوين متردد، والأفضل تنتظر' : 'البيتكوين نازل، والأفضل تنتظر';
   B.lastElementChild.textContent = `آخر 4 ساعات ${iso(pct(f.chg4))}، وآخر 24 ساعة ${iso(pct(f.chg24))}، وهو ${f.above > 0 ? 'فوق' : 'تحت'} متوسط 50 اليومي.` + (rows.jump ? ' قفزة البيتكوين مفتوحة الآن.' : '');
   const W = $('warn'); W.hidden = src.bybit; if (!src.bybit) W.textContent = 'ما قدرت أوصل لبايبت من شبكتك، فالأسعار الآن من بايننس وممكن تفرق شوي عن بايبت.';
   $('tabs').replaceChildren(...TABS.map(([k, t]) => { const b = el('button', '', `${t} ${k === 'all' ? rows.length : rows.filter(r => r.kind === k).length}`); b.id = 'tab-' + k; b.setAttribute('aria-pressed', tab === k); b.onclick = () => { tab = k; draw(true); $('tab-' + k).focus({ preventScroll: true }); }; return b; }));
@@ -347,20 +353,33 @@ function draw(sort) {
   $('missing').textContent = rows.gone.length ? `ما لقيت لها سعر الآن: ${iso(rows.gone.join(', '))}` : ''; clock();
 }
 
-function stopStream() { if (ws) { clearInterval(ws.ping); ws.onclose = null; ws.close(); ws = null; } }
+function stopStream() { if (ws) { clearInterval(ws.ping); ws.onclose = ws.onmessage = null; ws.close(); ws = null; } }
 function startStream() {
   const by = {}; for (const c in quotes) by[quotes[c].sym] = c;
   try { ws = src.stream(Object.keys(by), (s, p, day) => { const c = by[s]; if (!c) return; wsAt = Date.now(); wsTry = 0; quotes[c].p = p; if (day != null) quotes[c].day = day; setPrice(c, p, day); }); }
   catch { return; }
+  ws.born = Date.now();
   ws.onclose = () => { clearInterval(ws?.ping); ws = null; if (!document.hidden) setTimeout(() => { if (!ws && src && !document.hidden) startStream(); }, Math.min(30000, 1000 * 2 ** wsTry++)); };
 }
+const ago = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 2 ? 'الآن' : s < 60 ? `قبل ${s} ثانية` : `قبل ${Math.round(s / 60)} دقيقة`; };
 function clock() {
-  const s = Math.round((Date.now() - doneAt) / 1000);
-  $('when').textContent = failed && !doneAt ? failed : !doneAt ? 'أقرأ الأسعار…' : `${failed ? failed + ' ' : ''}${rows.length} عملة، من ${src.name}، ${Date.now() - wsAt < 15000 ? 'والأسعار تتحرك لحظة بلحظة' : 'والأسعار من آخر تحديث'}. المؤشر تحدّث قبل ${s < 60 ? s + ' ثانية' : Math.round(s / 60) + ' دقيقة'}.`;
+  const W = $('when'), live = Date.now() - wsAt < 8000; W.className = live ? 'dim on' : 'dim';
+  W.textContent = !doneAt ? failed || 'أقرأ الأسعار…' : `${failed ? failed + ' ' : ''}${live ? 'مباشر' : 'الأسعار'} من ${src.name}، ${rows.length} عملة. آخر سعر وصل ${ago(Math.max(wsAt, readAt))}، والمؤشر انحسب ${ago(doneAt)}.`;
 }
+// Phones can freeze a stream without closing it. With 65 coins, 8 silent seconds mean that it is dead: open a new one,
+// and until prices flow again read them all every 5 seconds.
+async function guard() {
+  if (!src || !doneAt || document.hidden) return;
+  const now = Date.now(); if (ws && now - Math.max(wsAt, ws.born) > 8000) { stopStream(); startStream(); }
+  if (now - wsAt < 5000 || guard.busy || now - (guard.at || 0) < 5000) return;
+  guard.busy = true; guard.at = now; const from = src;
+  try { const q = await from.quotes(); if (from === src) { for (const c in q) if (quotes[c]) { quotes[c].p = q[c].p; quotes[c].day = q[c].day; setPrice(c, q[c].p, q[c].day); } readAt = Date.now(); } } catch {}
+  guard.busy = false;
+}
+function wake() { if (document.hidden) return stopStream(); if (src) { if (Date.now() - wsAt > 3000) stopStream(); if (!ws) startStream(); } refresh(false); }
 $('go').onclick = () => refresh(true);
-setInterval(() => { clock(); if (!document.hidden && !busy && Date.now() - Math.max(doneAt, refresh.at || 0) > EVERY * 1000) { refresh.at = Date.now(); refresh(false); } }, 1000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopStream(); else refresh(false); });
+setInterval(() => { clock(); guard(); if (!document.hidden && !busy && Date.now() - Math.max(doneAt, refresh.at || 0) > EVERY * 1000) { refresh.at = Date.now(); refresh(false); } }, 1000);
+document.addEventListener('visibilitychange', wake); addEventListener('online', wake); addEventListener('pageshow', e => e.persisted && wake());
 refresh.at = Date.now(); refresh(true);
 }
 </script>
