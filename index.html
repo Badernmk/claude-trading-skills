@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مؤشر العملات الحلال</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#15161b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مؤشر العملات">
+<style>
+:root{color-scheme:dark;--bg:#15161b;--card:#22232b;--line:#34353f;--ink:#f4f5f7;--dim:#a3a8b5;--buy:#35dc86;--wait:#f5c542;--sell:#ff5d6c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:640px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom))}
+h1{font-size:26px;line-height:1.2;margin:4px 0 2px}
+p{margin:0}.dim{color:var(--dim);font-size:14px}
+bdi,.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+#btc{margin:14px 0 10px;padding:12px 14px;border-radius:14px;background:var(--card);border-inline-start:0}
+#btc b{font-size:17px}
+#btc[data-m=green] b{color:var(--buy)}#btc[data-m=yellow] b{color:var(--wait)}#btc[data-m=red] b{color:var(--sell)}
+#warn{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#3a3017;color:#ffe3a0;font-size:14px}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+#tabs button{min-height:44px;border-radius:11px;background:var(--card);color:var(--dim);font-size:15px;padding:0 4px}
+#tabs button[aria-pressed=true]{background:#f4f5f7;color:#15161b;font-weight:600}
+:focus-visible{outline:3px solid #7db4ff;outline-offset:2px}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--card);border-radius:16px}
+.c{display:block;width:100%;text-align:start;background:none;padding:12px 14px;border-radius:16px}
+.top{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.sym{display:block;font-size:20px;font-weight:700;line-height:1.2}
+.rank{color:var(--dim);font-size:14px;font-weight:400;margin-inline-end:6px}
+.ph{display:block;color:var(--dim);font-size:13px;line-height:1.35;direction:ltr;text-align:right}
+.px{text-align:left;flex:none}.px .n{display:block}.price{font-size:18px;font-weight:600;transition:color .5s}
+.price.u{color:var(--buy);transition:none}.price.d{color:var(--sell);transition:none}
+.g{color:var(--buy)}.r{color:var(--sell)}
+.mid{display:flex;align-items:center;gap:12px;margin-top:10px;direction:ltr}
+.meter{flex:1;padding-bottom:13px;position:relative}
+.bar{display:block;height:22px;background:linear-gradient(90deg,#ff2d62,#ff5a45 25%,#ffb13b 45%,#f7e04b 55%,#a6e35c 72%,#2fe6a0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 7px);mask:repeating-linear-gradient(90deg,#000 0 4px,transparent 4px 7px)}
+.ptr{position:absolute;bottom:0;width:0;height:0;border:7px solid transparent;border-top:0;border-bottom:10px solid;transform:translateX(-7px);transition:left .6s}
+.w{flex:none;width:92px;text-align:center;border-radius:9px;padding:5px 4px;font-weight:700;font-size:15px;line-height:1.25;direction:rtl}
+.w small{display:block;font-size:13px;font-weight:500}
+.buy .w{background:#1c5038;color:#6ff0ae}.wait .w{background:#4a3d16;color:#ffdc78}.sell .w{background:#5a2229;color:#ff9ea7}
+.buy .ptr{color:var(--buy)}.wait .ptr{color:var(--wait)}.sell .ptr{color:var(--sell)}
+.why{display:block;font-size:14px;color:#cfd2db;margin-top:4px}
+.more{border-top:1px solid var(--line);margin:0 14px;padding:12px 0 14px;font-size:14px}
+.row{display:grid;grid-template-columns:116px 1fr 46px;gap:10px;align-items:center;margin-bottom:7px}
+.row i{height:8px;border-radius:4px;background:#3a3b46;overflow:hidden;display:block}.row i i{background:#8fb8ff}
+#foot{position:fixed;inset:auto 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 28%)}
+#go{display:block;width:100%;max-width:612px;margin:auto;min-height:54px;border-radius:14px;background:#31b91b;color:#04210a;font-size:18px;font-weight:700}
+#go[aria-busy=true]{background:#2b6f22;color:#d9f5d3}
+details{margin-top:18px;background:var(--card);border-radius:14px;padding:4px 14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+details p,details ul{margin:0 0 12px;font-size:15px;color:#d5d8e0}details ul{padding-inline-start:20px}
+@media(max-width:350px){.w{width:80px}.sym{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>مؤشر العملات الحلال</h1>
+<p class="dim" id="when" role="status">أقرأ الأسعار…</p>
+<div id="btc"><b>البيتكوين</b><p class="dim">أقرأ حالته أول، لأنه يقود السوق.</p></div>
+<p id="warn" hidden></p>
+<div id="tabs" role="group" aria-label="اعرض"></div>
+<ol id="list"></ol>
+<p class="dim" id="missing" style="margin-top:12px"></p>
+<details><summary>كيف تنحسب الدرجة؟</summary>
+<p>الدرجة من 100، وتقيس قوة العملة الآن بقواعد فحص كتبها Claude وتنحسب داخل الصفحة. الصفحة ما تستدعي Claude مع كل ضغطة. اختباراتنا ما أثبتت أن هالقواعد تربح دايم.</p>
+<ul>
+<li>25: قربها من الانفجار، يعني تضغط تحت قمة 3 إلى 7 أيام وقيعانها ترتفع ومداها يضيق.</li>
+<li>25: الاتجاه، وأهمه متوسط 50 اليومي، ثم 9 و20 و50 على ربع الساعة.</li>
+<li>20: الحجم مقارنة بالمعتاد، وهل هو شراء أو بيع.</li>
+<li>20: الزخم، يعني RSI وحركة 4 ساعات والقوة مقابل البيتكوين.</li>
+<li>10: حالة البيتكوين.</li>
+</ul>
+<p>العملة اللي تحت متوسط 50 اليومي ما تاخذ «شراء» أبدا. واللي طلعت وخلصت حركتها، أو سيولتها قليلة، تنزل إلى «انتظر». وما فيه «شراء» بدون حجم أعلى من المعتاد. وإذا البيتكوين ضعيف ما يطلع «شراء» لأي عملة.</p>
+<p>قفزة البيتكوين: إذا طلع أكثر من 1.5% في 4 ساعات والسوق سليم، أقوى ثلاث عملات وقتها تطلع فوق لمدة ساعتين تقريبا.</p>
+<p>القائمة من إعلانات بايبت عن الحساب الإسلامي حتى 25 ديسمبر 2026، والمرجع هو القائمة داخل حسابك. الصفحة ما هي تابعة لبايبت.</p>
+</details>
+</main>
+<div id="foot"><button id="go" aria-busy="true">أحدّث…</button></div>
+<script>
+{
+// Scoring rules. Pure functions, no network: used by the page and by the tests.
+// Bars are [time(s), open, high, low, close, quote volume], oldest first. The last bar may still be forming.
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ema = (x, n) => { const k = 2 / (n + 1); let e = x[0]; return x.map(v => e += k * (v - e)); };
+const sum = a => a.reduce((s, v) => s + v, 0);
+const median = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+// straight lines between [x, y] points
+const curve = (x, pts) => {
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) {
+    const [a, p] = pts[i - 1], [b, q] = pts[i]; return p + (q - p) * (x - a) / (b - a);
+  }
+  return pts[pts.length - 1][1];
+};
+
+function facts(m15, d1, live, now) {
+  const b = m15.map(x => x.slice()), n = b.length, last = b[n - 1];
+  if (live) { last[4] = live; last[2] = Math.max(last[2], live); last[3] = Math.min(last[3], live); }
+  const c = b.map(x => x[4]), p = c[n - 1], i = n - 1;
+  const e9 = ema(c, 9), e20 = ema(c, 20), e50 = ema(c, 50);
+  const up = ema(c.map((v, j) => j ? Math.max(0, v - c[j - 1]) : 0), 27), dn = ema(c.map((v, j) => j ? Math.max(0, c[j - 1] - v) : 0), 27);
+  const rsi = up[i] + dn[i] ? 100 * up[i] / (up[i] + dn[i]) : 50;
+  const tr = ema(b.map((x, j) => j ? Math.max(x[2], c[j - 1]) - Math.min(x[3], c[j - 1]) : x[2] - x[3]), 27);
+  const atr = 100 * tr[i] / p;
+  const chg = h => n > h * 4 ? 100 * (p / c[i - h * 4] - 1) : 0;
+  // volume uses closed bars only
+  const closed = last[0] + 900 > now ? b.slice(0, -1) : b, v = closed.map(x => x[5]), k = v.length;
+  const hour = j => v[j] + v[j - 1] + v[j - 2] + v[j - 3];
+  const old = []; for (let h = 1; h <= 72 && k - 1 - 4 * h >= 3; h++) old.push(hour(k - 1 - 4 * h));
+  const rvol = old.length >= 24 ? hour(k - 1) / (median(old) || 1e9) : 0;
+  let u = 0, d = 0; closed.slice(-96).forEach(x => x[4] >= x[1] ? u += x[5] : d += x[5]);
+  const vol24 = sum(v.slice(-96)), week = sum(v.slice(-672)) / (Math.min(k, 672) / 96);
+  // tops of the last 3 and 7 days, leaving out the last hour so that a fresh break shows as a break
+  const top = days => Math.max(...b.slice(-days * 96, -4).map(x => x[2]));
+  const lows = [4, 3, 2, 1].map(j => Math.min(...b.slice(n - j * 48, n - (j - 1) * 48 || n).map(x => x[3])));
+  const rising = [1, 2, 3].filter(j => lows[j] > lows[j - 1] * 0.999).length;
+  // how tight the price range is now, against the last 7 days
+  const w = []; for (let j = 79; j < n; j++) { const s = c.slice(j - 79, j + 1), a = sum(s) / 80; w.push(Math.sqrt(sum(s.map(x => (x - a) ** 2)) / 80) / a); }
+  const cur = w[w.length - 1], tight = w.length > 200 ? w.filter(x => x < cur).length / w.length : 0.5;
+  const days = d1.filter(x => x[0] + 86400 <= now).map(x => x[4]);
+  const day50 = days.length >= 50 ? ema(days, 50).pop() : null;
+  return { p, e9: e9[i], e20: e20[i], e50: e50[i], rsi, atr, chg1: chg(1), chg4: chg(4), chg24: chg(24), rvol,
+    updown: d ? u / d : u ? 9 : 1, vol24, volweek: week ? vol24 / week : 0, to3: 100 * (top(3) / p - 1), to7: 100 * (top(7) / p - 1),
+    rising, tight, day50, above: day50 ? 100 * (p / day50 - 1) : null, ext: atr ? (p / e20[i] - 1) * 100 / atr : 0 };
+}
+
+// Bitcoin first: its mood sets how high any coin may go
+const mood = f => f.chg4 < -1.5 || f.chg24 < -4 ? 'red' : f.chg4 < -0.5 || f.chg24 < -2 || !(f.above > 0) ? 'yellow' : 'green';
+
+// Bitcoin jump: an hourly close with BTC up over 1.5% in 4 hours, in a healthy market, at most once a day
+function btcJump(m15, d1, now) {
+  const b = m15.filter(x => x[0] + 900 <= now), days = d1.map(x => [x[0] + 86400, x[4]]), e = ema(days.map(x => x[1]), 50);
+  let last = 0, hit = 0;
+  for (let i = 96; i < b.length; i++) {
+    const t = b[i][0], end = t + 900; if (end % 3600) continue;
+    let j = -1; while (j + 1 < days.length && days[j + 1][0] <= end) j++;
+    if (100 * (b[i][4] / b[i - 16][4] - 1) > 1.5 && 100 * (b[i][4] / b[i - 96][4] - 1) >= -2 && j >= 49 && b[i][4] > e[j] && t - last >= 86400) { last = t; hit = end; }
+  }
+  return hit;
+}
+
+// squeeze scores above a limit into the last few points under it, so that the order between coins stays
+const under = (s, cap) => s <= cap - 8 ? s : cap - 8 + 8 * (s - cap + 8) / (108 - cap);
+
+function score(f, btc, m, extra = {}) {
+  const part = {};
+  part.trend = (f.above == null ? 3 : 13 * (f.above > 0 ? Math.min(1, 0.7 + f.above * 0.03) : Math.max(0, 0.35 + f.above * 0.05)))
+    + (f.p > f.e9 ? 3 : 0) + (f.p > f.e20 ? 4 : 0) + (f.p > f.e50 ? 3 : 0) + (f.e9 > f.e20 && f.e20 > f.e50 ? 2 : 0);
+  const busy = clamp((f.rvol - 0.7) / 1.3), falling = f.chg1 < -0.3 * f.atr;
+  part.volume = 10 * (falling ? 0.45 - 0.45 * busy : f.chg1 > 0 ? 0.25 + 0.75 * busy : 0.3 + 0.3 * busy)
+    + 6 * clamp(0.5 + Math.log(f.updown) / Math.log(1.5) / 2) + 4 * clamp((f.volweek - 0.6) / 0.9);
+  part.momentum = 7 * curve(f.rsi, [[32, 0], [40, 0.2], [45, 0.5], [50, 1], [66, 1], [75, 0.55], [85, 0.15]])
+    + 7 * curve(f.chg4, [[-1.5, 0], [0, 0.4], [0.6, 0.75], [1, 1], [3, 1], [5, 0.6], [9, 0.2]])
+    + 6 * curve(f.chg24 - btc.chg24, [[-4, 0], [0, 0.5], [3, 1], [8, 1], [15, 0.5]]);
+  const near = d => curve(d, [[-4, 0.5], [-2, 0.9], [0, 1], [1.5, 1], [3, 0.75], [6, 0.4], [10, 0.1], [14, 0]]);
+  part.breakout = 13 * (0.6 * near(f.to3) + 0.4 * near(f.to7)) + 7 * f.rising / 3 + 5 * clamp((0.8 - f.tight) / 0.55);
+  part.bitcoin = { green: 10, yellow: 4, red: 0 }[m];
+  let s = sum(Object.values(part)); const flags = [];
+  if (f.above == null) { flags.push('new'); s = under(s, 50); }
+  else if (f.above <= 0) { flags.push('below50'); s = Math.min(44, s * 0.75); }
+  if (f.ext > 2.5 || f.chg24 > 12) { flags.push('late'); s = under(s, 57); }
+  const busier = Math.max(f.rvol, f.volweek); // no buy without volume above usual, no strong buy without 1.5 times
+  if (busier < 1.2) { flags.push('quiet'); s = under(s, 59); } else if (busier < 1.5) s = under(s, 74);
+  if (extra.turnover != null && extra.turnover < 1e5) { flags.push('thin'); s = under(s, 55); }
+  if (extra.spread > 1) { flags.push('spread'); s = under(s, 50); }
+  if (m !== 'green') s = under(s, m === 'red' ? 55 : 59);
+  if (extra.jumpRank && m === 'green' && !(extra.spread > 1)) { flags.push('jump'); s = Math.max(s, 90 - 2 * extra.jumpRank); }
+  s = clamp(s, 1, 99);
+  return { s, part, flags, word: s >= 75 ? 'شراء قوي' : s >= 60 ? 'شراء' : s >= 45 ? 'انتظر' : s >= 30 ? 'بيع' : 'بيع قوي', kind: s >= 60 ? 'buy' : s >= 45 ? 'wait' : 'sell' };
+}
+
+const NEW = `NIGHT XPL SOMI MON IP RECALL CC SEI ZKC ZORA WAL XAN STRK ATH ZBT S 2Z INIT
+ENSO TA 0G LINEA GRASS FLOCK W POL ICNT WCT BIRB FHE ALCH NEWT HYPER TOWNS XDC SIGN PROVE
+ELSA MERL ZAMA BDXN VET AIXBT MOCA ZKP SUPRA OBOL MANTA UXLINK GPS VIRTUAL`.split(/\s+/);
+// named in Bybit's own article of October 2024, not in the 2026 announcements
+const FIRST = 'BTC ETH SOL XRP ADA AVAX LINK LTC ATOM ETC XLM ALGO XTZ COMP'.split(' ');
+const COINS = [...FIRST, ...NEW];
+const OTHER = { IP: 'DATA' }; // IP was renamed; used only on Bybit, and only if IP itself is gone
+const NATO = 'Alpha Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' ');
+const NUM = 'Zero One Two Three Four Five Six Seven Eight Nine'.split(' ');
+const spell = s => [...s].map(x => /\d/.test(x) ? NUM[x] : NATO[x.charCodeAt(0) - 65]).join(', ');
+const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+async function get(url, tries = 3, ms = 12000) {
+  for (let i = 0; ; i++) {
+    const a = new AbortController(), t = setTimeout(() => a.abort(), ms);
+    try { const r = await fetch(url, { signal: a.signal, cache: 'no-store' }); if (!r.ok) throw Error(r.status); return await r.json(); }
+    catch (e) { if (i + 1 >= tries) throw e; await wait(500 * (i + 1)); }
+    finally { clearTimeout(t); }
+  }
+}
+const num = r => r.map(Number);
+const bybit = host => ({
+  name: 'بايبت', bybit: true,
+  async quotes() {
+    const j = await get(host + '/v5/market/tickers?category=spot', 2, 7000); if (j.retCode !== 0) throw Error(j.retMsg);
+    const m = new Map(j.result.list.map(x => [x.symbol, x])), q = {};
+    for (const c of COINS) {
+      const x = m.get(c + 'USDT') || m.get((OTHER[c] || '-') + 'USDT'); if (!x || !(+x.lastPrice > 0)) continue;
+      q[c] = { sym: x.symbol, p: +x.lastPrice, day: 100 * x.price24hPcnt, turnover: +x.turnover24h, spread: +x.bid1Price > 0 ? 100 * (x.ask1Price / x.bid1Price - 1) : null, ask: +x.ask1Price };
+    }
+    return q;
+  },
+  async bars(sym, tf, limit) {
+    const j = await get(`${host}/v5/market/kline?category=spot&symbol=${sym}&interval=${tf === '1d' ? 'D' : '15'}&limit=${limit}`); if (j.retCode !== 0) throw Error(j.retMsg);
+    return j.result.list.map(num).map(x => [x[0] / 1000, x[1], x[2], x[3], x[4], x[6]]).sort((a, b) => a[0] - b[0]);
+  },
+  stream(syms, on) {
+    const w = new WebSocket('wss://stream.bybit.com/v5/public/spot');
+    w.onopen = () => { for (let i = 0; i < syms.length; i += 10) w.send(JSON.stringify({ op: 'subscribe', args: syms.slice(i, i + 10).map(s => 'tickers.' + s) })); };
+    w.onmessage = e => { const d = JSON.parse(e.data).data; if (d && d.symbol && +d.lastPrice > 0) on(d.symbol, +d.lastPrice, d.price24hPcnt == null ? null : 100 * d.price24hPcnt); };
+    w.ping = setInterval(() => w.readyState === 1 && w.send('{"op":"ping"}'), 20000);
+    return w;
+  }
+});
+const binance = {
+  name: 'بايننس',
+  async quotes() {
+    const H = 'https://data-api.binance.vision/api/v3/ticker/', all = new Set((await get(H + 'price', 2)).map(x => x.symbol)), q = {};
+    const syms = COINS.map(c => c + 'USDT').filter(s => all.has(s));
+    for (const x of await get(H + '24hr?symbols=' + encodeURIComponent(JSON.stringify(syms)), 2)) {
+      if (Date.now() - x.closeTime > 36e5 || !(+x.quoteVolume > 0) || !(+x.bidPrice > 0)) continue; // no longer traded there
+      q[x.symbol.slice(0, -4)] = { sym: x.symbol, p: +x.lastPrice, day: +x.priceChangePercent, turnover: +x.quoteVolume, spread: 100 * (x.askPrice / x.bidPrice - 1), ask: +x.askPrice };
+    }
+    return q;
+  },
+  async bars(sym, tf, limit) { return (await get(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${tf}&limit=${limit}`)).map(num).map(x => [x[0] / 1000, x[1], x[2], x[3], x[4], x[7]]); },
+  stream(syms, on) {
+    const w = new WebSocket('wss://data-stream.binance.vision/stream?streams=' + syms.map(s => s.toLowerCase() + '@miniTicker').join('/'));
+    w.onmessage = e => { const d = JSON.parse(e.data).data; if (d && +d.c > 0) on(d.s, +d.c, 100 * (d.c / d.o - 1)); };
+    return w;
+  }
+};
+const SOURCES = [bybit('https://api.bybit.com'), bybit('https://api.bytick.com'), binance];
+
+const KEEP = 700, EVERY = 30;
+let src = null, quotes = {}, data = {}, dailyAt = 0, rows = [], tab = 'all', open = null, busy = false, doneAt = 0, ws = null, wsTry = 0, wsAt = 0, failed = '';
+
+async function pool(list, n, job, tick) {
+  let i = 0, done = 0; const bad = [];
+  await Promise.all(Array.from({ length: n }, async () => { while (i < list.length) { const x = list[i++]; try { await job(x); } catch { bad.push(x); } tick && tick(++done); } }));
+  return bad;
+}
+
+async function refresh(pressed) {
+  if (busy) return; busy = true; const go = $('go'); go.setAttribute('aria-busy', 'true'); go.textContent = 'أحدّث…';
+  try {
+    // a press looks for Bybit again when the page had to fall back
+    const order = src && !(pressed && !src.bybit) ? [src, ...SOURCES.filter(s => s !== src)] : SOURCES;
+    let q = null, use = null, err;
+    for (const s of order) { try { q = await s.quotes(); if (q.BTC) { use = s; break; } } catch (e) { err = e; } }
+    if (!use) throw err || Error('no source');
+    if (use !== src) { src = use; data = {}; dailyAt = 0; stopStream(); }
+    quotes = q;
+    const now = Date.now() / 1000, coins = COINS.filter(c => q[c]), first = !rows.length, daily = now - dailyAt > 3600 || Math.floor(now / 86400) !== Math.floor(dailyAt / 86400);
+    const bad = await pool(coins, 8, async c => {
+      const old = data[c], gap = old ? Math.ceil((now - old.m[old.m.length - 1][0]) / 900) + 1 : 1e9;
+      const [m, d] = await Promise.all([src.bars(q[c].sym, '15m', gap < 400 ? gap + 1 : KEEP), daily || !old ? src.bars(q[c].sym, '1d', 130) : old.d]);
+      if (!m.length) throw Error('empty');
+      let all = m; if (old && gap < 400) { const map = new Map(old.m.map(x => [x[0], x])); m.forEach(x => map.set(x[0], x)); all = [...map.values()].sort((a, b) => a[0] - b[0]).slice(-KEEP); }
+      data[c] = { m: all, d };
+    }, k => { if (first || pressed) go.textContent = `أحدّث ${k} من ${coins.length}`; });
+    if (!data.BTC || bad.includes('BTC')) throw Error('no bitcoin');
+    if (daily) dailyAt = now;
+    calc(coins, bad); doneAt = Date.now(); failed = '';
+    draw(pressed || first || (scrollY < 300 && !open));
+    if (!ws) startStream();
+  } catch (e) { failed = 'ما قدرت أوصل للأسعار الآن. تأكد من النت واضغط مرة ثانية.'; if (!rows.length) $('btc').hidden = true; }
+  busy = false; go.setAttribute('aria-busy', 'false'); go.textContent = 'حدّث الآن'; clock();
+}
+
+function calc(coins, bad) {
+  const now = Date.now() / 1000, F = {};
+  for (const c of coins) if (data[c] && !bad.includes(c) && data[c].m.length > 120) F[c] = facts(data[c].m, data[c].d, quotes[c].p, now);
+  const btc = F.BTC, m = mood(btc), jump = btcJump(data.BTC.m, data.BTC.d, now), fresh = jump && now - jump <= 130 * 60, rank = {};
+  if (fresh) Object.keys(F).filter(c => c !== 'BTC').map(c => {
+    const b = data[c].m, i = b.findIndex(x => x[0] + 900 === jump); if (i < 96 || !F[c].day50 || b[i][4] <= F[c].day50) return null;
+    return b.slice(i - 95, i + 1).reduce((s, x) => s + x[5], 0) > 3e4 ? [b[i][4] / b[i - 16][4], c, b[i][4]] : null;
+  }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 3).forEach((x, i) => { if (quotes[x[1]].ask <= x[2] * 1.03) rank[x[1]] = i + 1; });
+  rows = Object.keys(F).map(c => ({ c, f: F[c], ...score(F[c], btc, m, { ...quotes[c], jumpRank: rank[c] }) })).sort((a, b) => b.s - a.s);
+  rows.mood = m; rows.btc = btc; rows.jump = fresh && m === 'green'; rows.gone = COINS.filter(c => !F[c]);
+}
+
+const money = p => p >= 1000 ? p.toLocaleString('en-US', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) : p >= 1 ? p.toFixed(p >= 100 ? 2 : 4) : p.toPrecision(4).replace(/e.*/, '') && p.toFixed(Math.min(10, 3 - Math.floor(Math.log10(p))));
+const pct = x => (x > 0 ? '+' : '') + x.toFixed(1) + '%', LRM = '\u2066', END = '\u2069', iso = x => LRM + x + END;
+
+function why(r) {
+  const f = r.f, a = [], has = x => r.flags.includes(x);
+  if (has('jump')) a.push('من الأقوى مع قفزة البيتكوين');
+  if (has('below50')) a.push(`تحت متوسط 50 اليومي بـ${iso(Math.abs(f.above).toFixed(1) + '%')}`);
+  else if (f.above != null) a.push('فوق متوسط 50 اليومي');
+  if (has('new')) a.push('جديدة، ما لها متوسط 50 يومي');
+  if (has('late')) a.push('طلعت من قبل، متأخرة');
+  if (has('thin')) a.push('سيولتها قليلة');
+  if (has('spread')) a.push('الفرق بين الشراء والبيع كبير');
+  if (has('quiet')) a.push('ينقصها حجم'); else if (f.rvol >= 1.5) a.push(`حجمها ${iso(f.rvol.toFixed(1) + '×')} المعتاد`); else if (f.volweek >= 1.5) a.push(`حجم يومها ${iso(f.volweek.toFixed(1) + '×')} المعتاد`);
+  if (!has('below50')) { if (f.to3 < 0) a.push('كسرت قمة 3 أيام'); else if (f.to3 < 4) a.push(`باقي ${iso(f.to3.toFixed(1) + '%')} على قمة 3 أيام`); }
+  return a.slice(0, 4).join('، ');
+}
+const TABS = [['all', 'الكل'], ['buy', 'شراء'], ['wait', 'انتظر'], ['sell', 'بيع']], els = {};
+
+function card(c) {
+  const li = el('li'), b = el('button', 'c'), top = el('span', 'top'), a = el('span'), s = el('span', 'sym'), px = el('span', 'px');
+  const e = els[c] = { li, b, rank: el('span', 'rank'), price: el('span', 'n price'), day: el('span', 'n'), ptr: el('span', 'ptr'), w: el('span', 'w'), why: el('span', 'why'), last: 0 };
+  b.setAttribute('aria-expanded', 'false');
+  s.append(e.rank, el('bdi', '', c)); a.append(s, el('span', 'ph', spell(c))); px.append(e.price, e.day); top.append(a, px);
+  const mid = el('span', 'mid'), meter = el('span', 'meter'); meter.append(el('span', 'bar'), e.ptr); mid.append(meter, e.w);
+  b.append(top, mid, e.why); li.append(b);
+  b.onclick = () => { open = open === c ? null : c; draw(false); };
+  return e;
+}
+function setPrice(c, p, day) {
+  const e = els[c]; if (!e) return;
+  if (p !== e.last) { e.price.textContent = money(p); if (e.last) { e.price.classList.remove('u', 'd'); e.price.classList.add(p > e.last ? 'u' : 'd'); clearTimeout(e.t); e.t = setTimeout(() => e.price.classList.remove('u', 'd'), 350); } e.last = p; }
+  if (day != null) { e.day.textContent = pct(day); e.day.className = 'n ' + (day >= 0 ? 'g' : 'r'); }
+}
+const PARTS = [['breakout', 'قرب الانفجار', 25], ['trend', 'الاتجاه', 25], ['volume', 'الحجم', 20], ['momentum', 'الزخم', 20], ['bitcoin', 'البيتكوين', 10]];
+
+function draw(sort) {
+  const B = $('btc'), m = rows.mood, f = rows.btc; B.hidden = false; B.dataset.m = m;
+  B.firstElementChild.textContent = m === 'green' ? 'البيتكوين مرتاح، والشراء مسموح' : m === 'yellow' ? 'البيتكوين متردد، والأفضل تنتظر' : 'البيتكوين نازل، والأفضل تنتظر';
+  B.lastElementChild.textContent = `آخر 4 ساعات ${iso(pct(f.chg4))}، وآخر 24 ساعة ${iso(pct(f.chg24))}، وهو ${f.above > 0 ? 'فوق' : 'تحت'} متوسط 50 اليومي.` + (rows.jump ? ' قفزة البيتكوين مفتوحة الآن.' : '');
+  const W = $('warn'); W.hidden = src.bybit; if (!src.bybit) W.textContent = 'ما قدرت أوصل لبايبت من شبكتك، فالأسعار الآن من بايننس وممكن تفرق شوي عن بايبت.';
+  $('tabs').replaceChildren(...TABS.map(([k, t]) => { const b = el('button', '', `${t} ${k === 'all' ? rows.length : rows.filter(r => r.kind === k).length}`); b.id = 'tab-' + k; b.setAttribute('aria-pressed', tab === k); b.onclick = () => { tab = k; draw(true); $('tab-' + k).focus({ preventScroll: true }); }; return b; }));
+  rows.forEach((r, i) => {
+    const e = els[r.c] || card(r.c); r.i = i + 1;
+    e.li.className = r.kind; e.li.hidden = tab !== 'all' && tab !== r.kind; e.rank.textContent = r.i; setPrice(r.c, quotes[r.c].p, quotes[r.c].day);
+    e.ptr.style.left = r.s + '%'; e.w.replaceChildren(r.word, el('small', '', `${Math.floor(r.s)} من 100`)); e.why.textContent = why(r);
+    e.b.setAttribute('aria-expanded', open === r.c); e.more?.remove(); e.more = null;
+    if (open === r.c) {
+      const d = e.more = el('div', 'more');
+      for (const [k, t, max] of PARTS) { const x = el('div', 'row'), bar = el('i'), fill = el('i'); fill.style.width = 100 * r.part[k] / max + '%'; bar.append(fill); x.append(el('span', '', t), bar, el('span', 'n', `${Math.round(r.part[k])}/${max}`)); d.append(x); }
+      d.append(el('p', 'dim', `RSI ${iso(r.f.rsi.toFixed(0))}، وآخر 4 ساعات ${iso(pct(r.f.chg4))}، وقمة 7 أيام ${r.f.to7 > 0 ? `فوقها بـ${iso(r.f.to7.toFixed(1) + '%')}` : 'انكسرت'}.`));
+      if (r.flags.some(x => x !== 'jump') || m !== 'green') d.append(el('p', 'dim', 'مجموع النقاط ينزل بعدها حسب الشروط المكتوبة فوق.'));
+      if (FIRST.includes(r.c)) d.append(el('p', 'dim', 'من قائمة بايبت الأولى في 2024، فتأكد أنها ظاهرة في حسابك الإسلامي.'));
+      e.li.append(d);
+    }
+  });
+  const L = $('list'); for (const li of [...L.children]) if (!rows.some(r => els[r.c].li === li)) li.remove();
+  if (sort || L.children.length !== rows.length) L.append(...rows.map(r => els[r.c].li));
+  $('missing').textContent = rows.gone.length ? `ما لقيت لها سعر الآن: ${iso(rows.gone.join(', '))}` : ''; clock();
+}
+
+function stopStream() { if (ws) { clearInterval(ws.ping); ws.onclose = null; ws.close(); ws = null; } }
+function startStream() {
+  const by = {}; for (const c in quotes) by[quotes[c].sym] = c;
+  try { ws = src.stream(Object.keys(by), (s, p, day) => { const c = by[s]; if (!c) return; wsAt = Date.now(); wsTry = 0; quotes[c].p = p; if (day != null) quotes[c].day = day; setPrice(c, p, day); }); }
+  catch { return; }
+  ws.onclose = () => { clearInterval(ws?.ping); ws = null; if (!document.hidden) setTimeout(() => { if (!ws && src && !document.hidden) startStream(); }, Math.min(30000, 1000 * 2 ** wsTry++)); };
+}
+function clock() {
+  const s = Math.round((Date.now() - doneAt) / 1000);
+  $('when').textContent = failed && !doneAt ? failed : !doneAt ? 'أقرأ الأسعار…' : `${failed ? failed + ' ' : ''}${rows.length} عملة، من ${src.name}، ${Date.now() - wsAt < 15000 ? 'والأسعار تتحرك لحظة بلحظة' : 'والأسعار من آخر تحديث'}. المؤشر تحدّث قبل ${s < 60 ? s + ' ثانية' : Math.round(s / 60) + ' دقيقة'}.`;
+}
+$('go').onclick = () => refresh(true);
+setInterval(() => { clock(); if (!document.hidden && !busy && Date.now() - Math.max(doneAt, refresh.at || 0) > EVERY * 1000) { refresh.at = Date.now(); refresh(false); } }, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopStream(); else refresh(false); });
+refresh.at = Date.now(); refresh(true);
+}
+</script>
+</body>
+</html>
